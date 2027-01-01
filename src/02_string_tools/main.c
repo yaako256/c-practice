@@ -65,21 +65,25 @@ int str_copy(char *s, char *o, size_t size){
 
 
 // 文字列を逆順にする関数
-char *str_return(char *s){
-  char *out;
+void str_return(char *s){
+  // 一時保存
+  char tmp;
 
   // 長さ取得
   int size = str_length(s);
 
-  int i = 1;
+  int i = 0;
+  int right = size - 1;
   // 入れ替える
-  while(i <= size) {
-    out[i] = s[size - i];
+  while(i <= right) {
+    tmp = s[i];
+    s[i] = s[right];
+    s[right] = tmp;
     i++;
+    right = size - i - 1;
   }
 
-  // 逆順後を返す
-  return out;
+  return;
 }
 
 int main(void) {
@@ -96,12 +100,14 @@ int main(void) {
   printf("長さ\n");
   assert(str_length(str1) == 0);
   assert(str_length(str4) == 3);
+  printf("\n");
 
   // 比較
   printf("比較\n");
   assert(str_check(str4,str4) == 1);
   assert(str_check(str4,str5) == 0);
   assert(str_check(str3,str4) == 0);
+  printf("\n");
 
   // コピー
   printf("コピー\n");
@@ -114,12 +120,16 @@ int main(void) {
   char c[] = "a";
   assert(str_copy(str7,c, 0) == 1);
   assert(str_check(c,"a") == 1);
+  printf("\n");
 
   // 逆順
   printf("逆順\n");
-  printf("%s\n",str_return(str1));
-  printf("%s\n",str_return(str2));
-  printf("%s\n",str_return(str6));
+  str_return(str1);
+  assert(str_check(str1,"") == 1);
+  str_return(str2);
+  assert(str_check(str2,"a") == 1);
+  str_return(str6);
+  assert(str_check(str6,"dcba") == 1);
   printf("\n");
 
 
