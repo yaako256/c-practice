@@ -3,6 +3,9 @@ BasedOnStyle: LLVM
 IndentWidth: 2
 UseTab: Never
 ColumnLimit: 100
-# { も } も新しい行に置く
-BreakBeforeBraces: Allman
+# { は行末に置き、} の後の else や catch は新しい行に置く
+BreakBeforeBraces: Custom
+BraceWrapping:
+  BeforeElse: true
+  BeforeCatch: true
 AllowShortFunctionsOnASingleLine: None
