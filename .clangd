@@ -1,0 +1,14 @@
+# VSCode の補完と警告の設定。make/build.mk の設定とそろえる
+CompileFlags:
+  Add: [-Wall, -Wextra, -Wpedantic, -Wshadow, -Wconversion]
+---
+# .h は C とみなす。C++ のヘッダは .hpp にする
+If:
+  PathMatch: .*\.(c|h)
+CompileFlags:
+  Add: [-xc, -std=c17, -D_XOPEN_SOURCE=700, -Wno-empty-translation-unit]
+---
+If:
+  PathMatch: .*\.(cpp|hpp)
+CompileFlags:
+  Add: [-xc++, -std=c++20]
