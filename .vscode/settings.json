@@ -1,0 +1,25 @@
+{
+  // 補完と警告は、コンテナの中の clangd に任せる
+  "clangd.path": "${workspaceFolder}/scripts/clangd.sh",
+  // C/C++ (ms-vscode.cpptools) も入っているときに、補完が二重に出るのを止める
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "[c]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[cpp]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "files.associations": {
+    "*.h": "c"
+  },
+  "search.exclude": {
+    ".cache": true,
+    "build": true
+  }
+}

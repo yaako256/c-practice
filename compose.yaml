@@ -1,0 +1,26 @@
+# compose.yaml
+# 常駐させず、make が必要なときだけ動かす。直接使わず、make から使う
+
+name: c-practice
+
+services:
+  dev:
+    build:
+      context: docker
+      args:
+        UID: ${DEV_UID:-1000}
+        GID: ${DEV_GID:-1000}
+    image: c-practice-dev
+    init: true
+
+    volumes:
+      - .:/workspace
+
+    # 練習用のプログラムが暴走しても、同じサーバのほかのものに響かないようにする
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 256
