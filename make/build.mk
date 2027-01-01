@@ -1,6 +1,6 @@
 # コンテナの中で、作品をビルドして動かす。Makefile から読み込まれる
 
-# src/number_guess や number_guess/ のように書いても、作品名だけを取り出す
+# src/01_number_guess や 01_number_guess/ のように書いても、作品名だけを取り出す
 override p := $(filter-out .%,$(firstword $(subst /, ,$(patsubst src/%,%,$(p)))))
 
 # ------------------------------------------

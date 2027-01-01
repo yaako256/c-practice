@@ -38,7 +38,7 @@ DEV = { [ -t 0 ] && [ -t 1 ]; } && tty= || tty=-T; \
 
 ## 作品を作る (make new p=作品名、C++ は lang=cpp)
 new:
-	@echo '$(p)' | grep -Eqx '[a-z0-9][a-z0-9_]*' || { echo '作品名は、英小文字・数字・_ にしてください: make new p=number_guess' >&2; exit 1; }
+	@echo '$(p)' | grep -Eqx '[a-z0-9][a-z0-9_]*' || { echo '作品名は、英小文字・数字・_ にしてください: make new p=02_string_tools' >&2; exit 1; }
 	@[ -d 'templates/$(lang)' ] || { echo 'lang は c か cpp にしてください' >&2; exit 1; }
 	@[ ! -e 'src/$(p)' ] || { echo 'src/$(p) は、もうあります' >&2; exit 1; }
 	@cp -r 'templates/$(lang)' 'src/$(p)'
