@@ -1,6 +1,6 @@
 {
   // 補完と警告は、コンテナの中の clangd に任せる
-  "clangd.path": "${workspaceFolder}/scripts/clangd.sh",
+  "clangd.path": "${workspaceFolder}/env/clangd.sh",
   // C/C++ (ms-vscode.cpptools) も入っているときに、補完が二重に出るのを止める
   "C_Cpp.intelliSenseEngine": "disabled",
   "[c]": {
@@ -18,8 +18,8 @@
   "files.associations": {
     "*.h": "c"
   },
-  "search.exclude": {
-    ".cache": true,
-    "build": true
+  // 生成されるものは、一覧にも検索にも出さない
+  "files.exclude": {
+    "env/.cache": true
   }
 }

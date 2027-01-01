@@ -13,8 +13,8 @@ fi
 # ホストとコンテナで違う場所を対応させる
 # ホストに C のヘッダはないため、make image が作った写しを開かせる
 export COMPOSE_IGNORE_ORPHANS=true
-exec docker compose --progress quiet run --rm -T dev clangd \
-  --path-mappings="$root/.cache/include=/usr/include,$root=/workspace" \
+exec docker compose -f env/compose.yaml --progress quiet run --rm -T dev clangd \
+  --path-mappings="$root/env/.cache/include=/usr/include,$root=/workspace" \
   --background-index=false \
   --header-insertion=never \
   "$@"

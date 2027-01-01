@@ -1,4 +1,4 @@
-# VSCode の補完と警告の設定。make/build.mk の設定とそろえる
+# VSCode の補完と警告の設定。env/build.mk の設定とそろえる
 CompileFlags:
   Add: [-Wall, -Wextra, -Wpedantic, -Wshadow, -Wconversion]
 ---

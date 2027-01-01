@@ -5,46 +5,83 @@
 #   make help
 #
 # ホストで打つと、コンテナを動かして、その中で同じ make を動かす。
-# コンテナの中で行う処理は make/build.mk に書く。
+# コンテナの中で行う処理は env/build.mk に書く。
 # ============================================================
 
 .DEFAULT_GOAL := help
 
-# 作品名とプログラムの引数。コンテナの中の make には、環境変数で渡す
+# p: 作品、a: プログラムの引数、n: 関数名。コンテナの中の make には、環境変数で渡す
 p ?=
 a ?=
 n ?=
 lang ?= c
 export p a n
 
+CMD := $(firstword $(MAKECMDGOALS))
+ARG := $(word 2,$(MAKECMDGOALS))
+
+# ------------------------------------------
+# 「make run 01」の 01 を、p=01 とみなす
+# ------------------------------------------
+WORK_CMDS := run build debug memcheck fmt
+
+ifneq ($(filter $(CMD),$(WORK_CMDS) new man),)
+ifneq ($(word 3,$(MAKECMDGOALS)),)
+$(error 指定できるのは1つだけです。プログラムの引数は a="..." で渡してください)
+endif
+ifneq ($(ARG),)
+ifeq ($(CMD),man)
+override n := $(ARG)
+else
+override p := $(ARG)
+endif
+# make は 01 も作るものだと思うので、何もしないものとして用意する
+.PHONY: $(ARG)
+$(ARG):
+	@:
+endif
+endif
+
+# ------------------------------------------
+# 作品を探す。01、1、01_number_guess、number_guess、src/01_number_guess/ のどれでもよい
+# ------------------------------------------
+ifneq ($(filter $(CMD),$(WORK_CMDS)),)
+override p := $(filter-out .%,$(firstword $(subst /, ,$(patsubst src/%,%,$(p)))))
+ifneq ($(p),)
+FOUND := $(sort $(patsubst src/%/,%,$(wildcard src/$(p)/ src/$(p)_*/ src/0$(p)_*/ src/[0-9][0-9]_$(p)/)))
+ifeq ($(words $(FOUND)),0)
+$(error 作品「$(p)」が src/ にありません。一覧は make list)
+endif
+ifneq ($(words $(FOUND)),1)
+$(error 「$(p)」に当てはまる作品が複数あります: $(FOUND))
+endif
+override p := $(FOUND)
+else
+$(error 作品の番号を付けてください: make $(CMD) 01 (一覧は make list))
+endif
+endif
+
 ifdef IN_DEV_CONTAINER
-include make/build.mk
+include env/build.mk
 else
 
 export DEV_UID := $(shell id -u)
 export DEV_GID := $(shell id -g)
-
-IMAGE := c-practice-dev
 # clangd などを同時に動かしていても、警告を出さない
 export COMPOSE_IGNORE_ORPHANS := true
+
+IMAGE := c-practice-dev
+COMPOSE := docker compose -f env/compose.yaml
 # 入力か出力がパイプやファイルのときは、端末を割り当てない (-T)
 DEV = { [ -t 0 ] && [ -t 1 ]; } && tty= || tty=-T; \
-	docker compose --progress quiet run --rm $$tty -e p -e a -e n dev
+	$(COMPOSE) --progress quiet run --rm $$tty -e p -e a -e n dev
 
 # ==========================================
 ### 練習
 # ==========================================
-.PHONY: new run build debug memcheck fmt man
+.PHONY: $(WORK_CMDS) man
 
-## 作品を作る (make new p=作品名、C++ は lang=cpp)
-new:
-	@echo '$(p)' | grep -Eqx '[a-z0-9][a-z0-9_]*' || { echo '作品名は、英小文字・数字・_ にしてください: make new p=02_string_tools' >&2; exit 1; }
-	@[ -d 'templates/$(lang)' ] || { echo 'lang は c か cpp にしてください' >&2; exit 1; }
-	@[ ! -e 'src/$(p)' ] || { echo 'src/$(p) は、もうあります' >&2; exit 1; }
-	@cp -r 'templates/$(lang)' 'src/$(p)'
-	@echo 'src/$(p) を作りました。make run p=$(p) で動きます'
-
-## ビルドして動かす (引数は a="in.bmp out.bmp")
+## ビルドして動かす (引数は a="in.bmp _out.bmp")
 run: in-container
 ## ビルドだけ行う
 build: in-container
@@ -54,23 +91,17 @@ debug: in-container
 memcheck: in-container
 ## 書式を整える
 fmt: in-container
-## 関数の説明を読む (make man n=printf)
+## 関数の説明を読む (make man printf)
 man: in-container
 
 .PHONY: in-container
 in-container: ensure-image
-	@$(DEV) make --no-print-directory $(MAKECMDGOALS)
+	@$(DEV) make --no-print-directory $(CMD)
 
 # ==========================================
 ### 環境
 # ==========================================
 .PHONY: image shell clean ensure-image
-
-## イメージと、VSCode 用のヘッダの写しを作り直す
-image:
-	docker compose build
-	@rm -rf .cache/include && mkdir -p .cache
-	@$(DEV) cp -rL /usr/include .cache/include
 
 ## コンテナに入る
 shell: ensure-image
@@ -78,12 +109,31 @@ shell: ensure-image
 
 ## ビルドの結果を消す
 clean:
-	rm -rf build
+	rm -rf env/.cache/build
+
+## イメージと、VSCode 用のヘッダの写しを作り直す
+image:
+	$(COMPOSE) build
+	@rm -rf env/.cache/include && mkdir -p env/.cache
+	@$(DEV) cp -rL /usr/include env/.cache/include
 
 ensure-image:
 	@docker image inspect $(IMAGE) >/dev/null 2>&1 || $(MAKE) --no-print-directory image
 
 endif
+
+# ==========================================
+### 作品
+# ==========================================
+.PHONY: list new
+
+## 作品の一覧を出す (* は書き始めたもの)
+list:
+	@sh env/works.sh list
+
+## 書き始める (make new 02)。自分の作品は make new 名前。C++ は lang=cpp
+new:
+	@sh env/works.sh new '$(p)' '$(lang)'
 
 # ==========================================
 ### その他

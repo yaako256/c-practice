@@ -1,10 +1,7 @@
 # コンテナの中で、作品をビルドして動かす。Makefile から読み込まれる
 
-# src/01_number_guess や 01_number_guess/ のように書いても、作品名だけを取り出す
-override p := $(filter-out .%,$(firstword $(subst /, ,$(patsubst src/%,%,$(p)))))
-
 # ------------------------------------------
-# ビルドの設定。VSCode の補完の設定 (.clangd) とそろえる
+# ビルドの設定。VSCode の補完の設定 (env/clangd.yaml) とそろえる
 # ------------------------------------------
 WARN     := -Wall -Wextra -Wpedantic -Wshadow -Wconversion
 COMMON   := $(WARN) -g -O0
@@ -15,7 +12,7 @@ LDLIBS   := -lncursesw -lm
 # メモリの間違いを見つける道具は同時に使えないため、結果を2つに分ける
 #   san:   AddressSanitizer と UndefinedBehaviorSanitizer (run、build)
 #   plain: 何も足さない (debug、memcheck)
-ifneq ($(filter debug memcheck,$(MAKECMDGOALS)),)
+ifneq ($(filter debug memcheck,$(CMD)),)
 VARIANT := plain
 SAN     :=
 else
@@ -27,14 +24,14 @@ endif
 # ファイル
 # ------------------------------------------
 SRC  := src/$(p)
-OUT  := build/$(p)/$(VARIANT)
+OUT  := env/.cache/build/$(p)/$(VARIANT)
 APP  := $(OUT)/app
 SRCS := $(wildcard $(SRC)/*.c $(SRC)/*.cpp)
 OBJS := $(SRCS:$(SRC)/%=$(OUT)/%.o)
 # C++ のファイルが1つでもあれば、g++ でリンクする
 LD   := $(if $(filter %.cpp,$(SRCS)),g++,gcc)
 
-MK := Makefile make/build.mk
+MK := Makefile env/build.mk
 
 # ------------------------------------------
 # コマンド
@@ -58,13 +55,11 @@ fmt: check-p
 
 # 関数の説明 (3、2) を、同じ名前のコマンドの説明 (1) より先に探す
 man:
-	@[ -n '$(n)' ] || { echo '名前を付けてください: make man n=printf' >&2; exit 1; }
+	@[ -n '$(n)' ] || { echo '名前を付けてください: make man printf' >&2; exit 1; }
 	@MANROFFOPT='-W break' man -L ja -S 3:2:7:1 '$(n)'
 
 check-p:
-	@[ -n '$(p)' ] || { echo '作品名を付けてください: make run p=作品名' >&2; exit 1; }
-	@[ -d '$(SRC)' ] || { echo '$(SRC) がありません。make new p=$(p) で作れます' >&2; exit 1; }
-	@[ -n '$(SRCS)' ] || { echo '$(SRC) に .c も .cpp もありません' >&2; exit 1; }
+	@[ -n '$(SRCS)' ] || { echo '$(SRC) に .c も .cpp もありません。make new $(p) で雛形を置けます' >&2; exit 1; }
 
 # ------------------------------------------
 # ビルド
