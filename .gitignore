@@ -9,8 +9,7 @@
 .memo/*/_*
 
 # ビルドの結果と、VSCode 用のヘッダの写し
-build/
-.cache/
+env/.cache/
 
 # 試し書きや、書き出した画像
 src/**/_*

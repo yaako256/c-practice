@@ -1,4 +1,4 @@
-# compose.yaml
+# env/compose.yaml
 # 常駐させず、make が必要なときだけ動かす。直接使わず、make から使う
 
 name: c-practice
@@ -14,7 +14,10 @@ services:
     init: true
 
     volumes:
-      - .:/workspace
+      - ..:/workspace
+      # clangd と clang-format は、上のフォルダへ順に設定を探す。一番上に置いて、リポジトリのルートを散らかさない
+      - ./clangd.yaml:/.clangd:ro
+      - ./clang-format.yaml:/.clang-format:ro
 
     # 練習用のプログラムが暴走しても、同じサーバのほかのものに響かないようにする
     network_mode: none
