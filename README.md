@@ -11,23 +11,18 @@
 
 ## 使い方
 ```bash
-make run p=01_number_guess   # 例の数当てゲームを動かす
-make new p=02_string_tools   # 新しい作品を作る (C++ は lang=cpp)
+make list      # 作品と課題の一覧
+make run 01    # 例の数当てゲームを動かす
+make new 02    # 課題 02 を書き始める
 ```
 
 詳しくは [.memo/使い方.md](.memo/使い方.md) に書いた。
 
-- VSCode では、作品のファイルを開いて `Ctrl+Shift+B` でも動く。
-- ファイルを増やすときは、同じフォルダに `.c` を置くだけでよい。
-- プログラムがエラーで終わると、最後に `make: *** ... Error` と出る。その上の行を見る。
-- コマンドの一覧は `make help`。
-
 ## 見る場所
 | 場所 | 中身 |
 |---|---|
-| `src/` | 練習する場所 |
-| [.docs/課題/](.docs/課題/README.md) | 練習課題 |
-| [.docs/環境構成.md](.docs/環境構成.md) | 環境の設計 |
+| [src/](src/README.md) | **練習する場所**。課題の一覧もここ |
 | [.memo/使い方.md](.memo/使い方.md) | 使い方の説明書 |
-| `.memo/` | 自分用のメモ |
+| `env/` | 環境の部品。ふだんは触らない |
+| [.docs/環境構成.md](.docs/環境構成.md) | 環境の設計 |
 | [CLAUDE.md](CLAUDE.md) | LLM が守る方針 |
