@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <assert.h>
 
 // 参考[https://www.cc.kyoto-su.ac.jp/~yamada/programming/string.html]
 
@@ -16,19 +17,69 @@ int str_check(char *s1, char *s2){
   int i = 0;
 
   // 文字列を先頭から比べる
-  while(s1[i] == s2[2]) {
-    // 次の文字にする
-    i++;
+  while(s1[i] == s2[i]) {
     // どちらも終端ならTrueで返す
     if (s1[i] == '\0' && s2[i] == '\0' ) {
       printf("一致\n");
       return 1;
     }
+
+    // 次の文字にする
+    i++;
   }
 
   // ここに来た時点で異なる
   printf("異なる\n");
   return 0;
+}
+
+
+// 文字列をコピーする関数
+int str_copy(char *s, char *o, size_t size){
+  // サイズが0なら何も書き込まずに返す
+  if (size == 0) return 1;
+
+  // コピー
+  size_t i = 0;
+  while(i < size) {    
+    // コピー
+    o[i] = s[i];
+
+    // 最後だったら抜ける
+    if (s[i] == '\0') {
+    
+    // 切れていない: 0
+    return 0;
+    }
+
+    // 次の文字にする
+    i++;
+  }
+
+  // 終端を上書き (最後余分に次の文字に送った分を-1)
+  o[i - 1] = '\0';
+  
+  // 返す
+  return 1;
+}
+
+
+// 文字列を逆順にする関数
+char *str_return(char *s){
+  char *out;
+
+  // 長さ取得
+  int size = str_length(s);
+
+  int i = 1;
+  // 入れ替える
+  while(i <= size) {
+    out[i] = s[size - i];
+    i++;
+  }
+
+  // 逆順後を返す
+  return out;
 }
 
 int main(void) {
@@ -43,16 +94,37 @@ int main(void) {
   
   // 長さ
   printf("長さ\n");
-  printf("%d\n",str_length(str1));
-  printf("%d\n",str_length(str4));
-  printf("\n");
+  assert(str_length(str1) == 0);
+  assert(str_length(str4) == 3);
 
   // 比較
   printf("比較\n");
-  str_check(str4,str4);
-  str_check(str4,str5);
-  str_check(str3,str4);
+  assert(str_check(str4,str4) == 1);
+  assert(str_check(str4,str5) == 0);
+  assert(str_check(str3,str4) == 0);
+
+  // コピー
+  printf("コピー\n");
+  char a[4];
+  assert(str_copy(str7, a , sizeof a) == 1);
+  assert(str_check(a,"abc") == 1);
+  char b[4];
+  assert(str_copy(str4,b, sizeof b) == 0);
+  assert(str_check(b,"abc") == 1);
+  char c[] = "a";
+  assert(str_copy(str7,c, 0) == 1);
+  assert(str_check(c,"a") == 1);
+
+  // 逆順
+  printf("逆順\n");
+  printf("%s\n",str_return(str1));
+  printf("%s\n",str_return(str2));
+  printf("%s\n",str_return(str6));
   printf("\n");
+
+
+  // 単語
+
 
 
   // 未使用変数が怒られないためのやつ
