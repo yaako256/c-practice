@@ -4,7 +4,7 @@
 // 参考[https://www.cc.kyoto-su.ac.jp/~yamada/programming/string.html]
 
 // 文字列の長さを返す関数
-int str_length(char *str){
+int str_length(const char *str){
   int i= 0;
   // 終端まで数える
   while(str[i] != '\0') i++;
@@ -13,14 +13,13 @@ int str_length(char *str){
 }
 
 // 文字列を比較する関数
-int str_check(char *s1, char *s2){
+int str_check(const char *s1, const char *s2){
   int i = 0;
 
   // 文字列を先頭から比べる
   while(s1[i] == s2[i]) {
-    // どちらも終端ならTrueで返す
+    // どちらも終端ならTrueで返す: 1
     if (s1[i] == '\0' && s2[i] == '\0' ) {
-      printf("一致\n");
       return 1;
     }
 
@@ -28,8 +27,7 @@ int str_check(char *s1, char *s2){
     i++;
   }
 
-  // ここに来た時点で異なる
-  printf("異なる\n");
+  // ここに来た時点で異なる: 0
   return 0;
 }
 
@@ -75,7 +73,7 @@ void str_return(char *s){
   int i = 0;
   int right = size - 1;
   // 入れ替える
-  while(i <= right) {
+  while(i < right) {
     tmp = s[i];
     s[i] = s[right];
     s[right] = tmp;
@@ -86,6 +84,37 @@ void str_return(char *s){
   return;
 }
 
+
+// 単語数を数える関数
+int str_word(const char *s){
+  // 単語の中にいるか
+  int is_in_word = 0;
+  // 単語数
+  int word = 0;
+  // 何文字目か
+  int i = 0;
+
+  // 終端まで実行
+  while(s[i] != '\0') {
+    do{
+      if(s[i] == ' ') {
+        is_in_word = 0;
+        break;
+      }
+
+      if(is_in_word == 0){
+        is_in_word = 1;
+        word++;
+        break;
+      }
+    }while(0);
+    i++;
+  }
+
+  return word;
+}
+
+
 int main(void) {
   // 使用文字列
   char str1[] = "";
@@ -95,6 +124,7 @@ int main(void) {
   char str5[] = "abd";
   char str6[] = "abcd";
   char str7[] = "abcdef";
+  char str8[] = "  a  bc ";
   
   // 長さ
   printf("長さ\n");
@@ -132,8 +162,11 @@ int main(void) {
   assert(str_check(str6,"dcba") == 1);
   printf("\n");
 
-
   // 単語
+  printf("単語\n");
+  assert(str_word(str1) == 0);
+  assert(str_word(str8) == 2);
+  printf("\n");
 
 
 
