@@ -95,19 +95,18 @@ int str_word(const char *s){
   int i = 0;
 
   // 終端まで実行
-  while(s[i] != '\0') {
-    do{
-      if(s[i] == ' ') {
-        is_in_word = 0;
-        break;
-      }
+  while(s[i] != '\0') {    
+    if(s[i] == ' ') {
+      is_in_word = 0;
+      break;
+    }
 
-      if(is_in_word == 0){
-        is_in_word = 1;
-        word++;
-        break;
-      }
-    }while(0);
+    else if(is_in_word == 0){
+      is_in_word = 1;
+      word++;
+      break;
+    }
+    
     i++;
   }
 
@@ -168,10 +167,8 @@ int main(void) {
   assert(str_word(str8) == 2);
   printf("\n");
 
-
-
   // 未使用変数が怒られないためのやつ
-  printf("%s%s%s%s%s%s%s\n",str1,str2,str3,str4,str5,str6,str7);
+  //printf("%s%s%s%s%s%s%s\n",str1,str2,str3,str4,str5,str6,str7);
 
   return 0;
 }
